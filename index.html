@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Food Delivery — Payment Abstract Factory (OOP)</title>
+  <style>
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:#f4f6fb; color:#111; padding:28px}
+    .card{background:#fff; border-radius:12px; box-shadow:0 6px 20px rgba(15,23,42,0.06); padding:20px; max-width:880px; margin:auto}
+    h1{font-size:20px;margin:0 0 12px}
+    label{display:block;margin-top:12px;font-weight:600}
+    select,input{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;margin-top:6px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    button{padding:10px 12px;border-radius:10px;border:0;cursor:pointer}
+    .primary{background:#2b6cb0;color:white}
+    .muted{background:#edf2f7}
+    pre{background:#0f1724;color:#e6eef8;padding:12px;border-radius:8px;overflow:auto}
+    .row{display:flex;gap:8px}
+    footer{margin-top:12px;font-size:13px;color:#555}
+    .examples{margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Food Delivery — Payment Abstract Factory (OOP in JavaScript)</h1>
+    <p>Choose a factory family (Domestic / International) and simulate different payment methods. Implementation uses ES6 classes to demonstrate OOP concepts (inheritance, polymorphism, encapsulation).</p>
+
+    <label for="factorySelect">Factory Family</label>
+    <select id="factorySelect">
+      <option value="domestic">Domestic Payment Factory</option>
+      <option value="international">International Payment Factory</option>
+    </select>
+
+    <div class="grid">
+      <div>
+        <label for="amountInput">Amount</label>
+        <input id="amountInput" type="number" min="0" value="500" />
+      </div>
+      <div>
+        <label for="currencyPreview">Currency (auto)</label>
+        <input id="currencyPreview" type="text" disabled value="?" />
+      </div>
+    </div>
+
+    <div class="examples">
+      <label>Available Payment Actions</label>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="btnUPI">Pay with UPI</button>
+        <button class="muted" id="btnWallet">Pay with Wallet</button>
+        <button class="muted" id="btnCOD">Select COD</button>
+        <button class="muted" id="btnCard">Pay with Credit Card</button>
+      </div>
+    </div>
+
+    <label style="margin-top:14px">Output</label>
+    <pre id="output" aria-live="polite">Select factory and press a payment button to see result...</pre>
+
+    <footer>
+      <strong>OOP concepts used:</strong> <em>Classes, inheritance (extends), factory objects, polymorphism (same method pay() on different product classes)</em>.
+    </footer>
+  </div>
+
+  <script>
+    /***************************************************************************
+     * Abstract Product Base Classes (interfaces in spirit) - ES6 classes
+     * Each payment type exposes a pay(amount) method.
+     ***************************************************************************/
+
+    class UPI {
+      pay(amount) { throw new Error('UPI.pay() must be implemented'); }
+    }
+
+    class Wallet {
+      pay(amount) { throw new Error('Wallet.pay() must be implemented'); }
+    }
+
+    class COD {
+      pay(amount) { throw new Error('COD.pay() must be implemented'); }
+    }
+
+    class CreditCard {
+      pay(amount) { throw new Error('CreditCard.pay() must be implemented'); }
+    }
+
+    /***************************************************************************
+     * Concrete Products — Domestic Variants
+     ***************************************************************************/
+    class DomesticUPI extends UPI {
+      constructor() { super(); this.provider = 'PhonePe / Google Pay'; }
+      pay(amount){ return `Paid ?${amount} using Domestic UPI (${this.provider})` }
+    }
+
+    class DomesticWallet extends Wallet {
+      constructor(){ super(); this.provider = 'Paytm Wallet' }
+      pay(amount){ return `Paid ?${amount} using ${this.provider}` }
+    }
+
+    class DomesticCODProduct extends COD {
+      pay(amount){ return `Cash on Delivery selected — Collect ?${amount} at delivery` }
+    }
+
+    class DomesticCreditCard extends CreditCard {
+      constructor(){ super(); this.brand = 'RuPay' }
+      pay(amount){ return `Paid ?${amount} using Domestic Credit Card (${this.brand})` }
+    }
+
+    /***************************************************************************
+     * Concrete Products — International Variants
+     ***************************************************************************/
+    class InternationalUPI extends UPI {
+      constructor(){ super(); this.provider = 'Wise / Revolut' }
+      pay(amount){ return `Paid $${amount} using International UPI (${this.provider})` }
+    }
+
+    class InternationalWallet extends Wallet {
+      constructor(){ super(); this.provider = 'PayPal' }
+      pay(amount){ return `Paid $${amount} using ${this.provider} Wallet` }
+    }
+
+    class InternationalCODProduct extends COD {
+      pay(amount){ return `Cash on Delivery (USD) — Collect $${amount} at delivery` }
+    }
+
+    class InternationalCreditCard extends CreditCard {
+      constructor(){ super(); this.brand = 'Visa / MasterCard' }
+      pay(amount){ return `Paid $${amount} using International Credit Card (${this.brand})` }
+    }
+
+    /***************************************************************************
+     * Abstract Factory (defines creation methods)
+     ***************************************************************************/
+    class PaymentFactory {
+      createUPI(){ throw new Error('createUPI() must be implemented') }
+      createWallet(){ throw new Error('createWallet() must be implemented') }
+      createCOD(){ throw new Error('createCOD() must be implemented') }
+      createCreditCard(){ throw new Error('createCreditCard() must be implemented') }
+    }
+
+    /***************************************************************************
+     * Concrete Factories
+     ***************************************************************************/
+    class DomesticPaymentFactory extends PaymentFactory {
+      createUPI(){ return new DomesticUPI() }
+      createWallet(){ return new DomesticWallet() }
+      createCOD(){ return new DomesticCODProduct() }
+      createCreditCard(){ return new DomesticCreditCard() }
+    }
+
+    class InternationalPaymentFactory extends PaymentFactory {
+      createUPI(){ return new InternationalUPI() }
+      createWallet(){ return new InternationalWallet() }
+      createCOD(){ return new InternationalCODProduct() }
+      createCreditCard(){ return new InternationalCreditCard() }
+    }
+
+    /***************************************************************************
+     * Client code that uses a factory to obtain product instances
+     * The client code does NOT depend on concrete classes — only on the factory interface
+     ***************************************************************************/
+
+    function paymentClient(factory, amount, type){
+      // factory: instance of PaymentFactory
+      // type: 'upi' | 'wallet' | 'cod' | 'card'
+      switch(type){
+        case 'upi': return factory.createUPI().pay(amount)
+        case 'wallet': return factory.createWallet().pay(amount)
+        case 'cod': return factory.createCOD().pay(amount)
+        case 'card': return factory.createCreditCard().pay(amount)
+        default: return 'Unknown payment type'
+      }
+    }
+
+    /***************************************************************************
+     * UI wiring — keep separation: UI reads choice, builds the correct factory
+     * and calls the client. This demonstrates switching factory families without
+     * changing the client code.
+     ***************************************************************************/
+
+    const factorySelect = document.getElementById('factorySelect')
+    const amountInput = document.getElementById('amountInput')
+    const currencyPreview = document.getElementById('currencyPreview')
+    const output = document.getElementById('output')
+
+    function getFactoryFromSelection(){
+      return factorySelect.value === 'domestic' ? new DomesticPaymentFactory() : new InternationalPaymentFactory()
+    }
+
+    function currencyForFactory(){
+      return factorySelect.value === 'domestic' ? '?' : '$'
+    }
+
+    // update currency preview when factory changes
+    factorySelect.addEventListener('change', ()=>{
+      currencyPreview.value = currencyForFactory()
+      output.textContent = `Factory switched to: ${factorySelect.options[factorySelect.selectedIndex].text}`
+    })
+
+    // helper to run the payment and show result
+    function runPayment(type){
+      const amount = Number(amountInput.value) || 0
+      const factory = getFactoryFromSelection()
+      const result = paymentClient(factory, amount, type)
+      output.textContent = result
+    }
+
+    document.getElementById('btnUPI').addEventListener('click', ()=> runPayment('upi'))
+    document.getElementById('btnWallet').addEventListener('click', ()=> runPayment('wallet'))
+    document.getElementById('btnCOD').addEventListener('click', ()=> runPayment('cod'))
+    document.getElementById('btnCard').addEventListener('click', ()=> runPayment('card'))
+
+    // initial currency
+    currencyPreview.value = currencyForFactory()
+
+    /***************************************************************************
+     * Developer notes:
+     * - This example uses ES6 classes to show OOP: base classes represent the
+     *   payment interfaces; concrete classes extend them and implement pay().
+     * - The client (paymentClient) only relies on the factory interface and the
+     *   product method pay(), so switching between DomesticPaymentFactory and
+     *   InternationalPaymentFactory requires no code change in the client.
+     ***************************************************************************/
+  </script>
+</body>
+</html>
